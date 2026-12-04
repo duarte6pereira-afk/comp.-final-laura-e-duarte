@@ -38,12 +38,12 @@ int notaAtual = 0;
 unsigned long tempoUltimaNota = 0;
 bool botaoAnterior = LOW;
 
-void acenderLuzesNatal(bool vermelhoAtivo) {
+void acenderLuzesNatal(bool laranjaAtivo) {
   for (int i = 0; i < quantidadeLed; i++) {
-    if ((i % 2 == 0) == vermelhoAtivo) {
-      fita.setPixelColor(i, fita.Color(255, 0, 0));
+    if ((i % 2 == 0) == laranjaAtivo) {
+      fita.setPixelColor(i, fita.Color(255, 140, 0));
     } else {
-      fita.setPixelColor(i, fita.Color(0, 255, 40));
+      fita.setPixelColor(i, fita.Color(20, 255, 80));
     }
   }
   fita.show();
