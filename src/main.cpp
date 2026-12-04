@@ -1,107 +1,95 @@
-/*
- * Basic Arduino Template - Blink
- * ------------------------------
- * Blinks an LED connected to pin 13, once per second.
- *
- * Wiring: plug the LED straight into the top header of the UNO.
- *   - long leg  (+, anode)   -> pin 13
- *   - short leg (-, cathode) -> GND (right next to pin 13)
- *   (a 220 ohm resistor in series is the safer habit for LEDs)
- * The UNO's built-in "L" LED is also on pin 13, so it blinks too.
- *
- *              _____
- *             /     \
- *             | LED |
- *             |_____|
- *              |   |
- *          (-) |   | (+)
- *       short  |   |  long leg
- *   +----------|---|--------------------------------+
- *   |  AREF  GND  13   12   11   10    9    8      |
- *   |                                               |
- *   |  [USB]          ARDUINO UNO                   |
- *   |                                               |
- *   |  [PWR]                                        |
- *   +-----------------------------------------------+
- *
- * Every Arduino sketch has two required functions:
- *   setup() -> runs ONCE when the board powers on or is reset
- *   loop()  -> runs AGAIN AND AGAIN, forever, after setup() finishes
- *
- * In PlatformIO (unlike the Arduino IDE) we must include Arduino.h
- * ourselves. It gives us pinMode(), digitalWrite(), delay(), etc.
- */
 #include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
 
-// ---------------------------------------------------------------------------
-// Global variables
-// Declared OUTSIDE any function, so setup(), loop() and any other
-// function can use them. Their values are kept between loop() runs.
-// ---------------------------------------------------------------------------
+const int pinoBotao = 2;
+const int pinoSpeaker = 4;
+const int pinoLed = 3;
+const int quantidadeLed = 30;
+Adafruit_NeoPixel fita(quantidadeLed, pinoLed, NEO_GRB + NEO_KHZ800);
 
-// The pin our LED is connected to. "const" means it can never change.
-const int ledPin = 13;
+const int melodia[] = {
+  659, 659, 659, 0,
+  659, 659, 659, 0,
+  659, 784, 523, 587, 659, 0,
+  698, 698, 698, 698, 698, 659, 659,
+  659, 587, 587, 659, 587, 784, 0,
+  659, 659, 659, 0,
+  659, 659, 659, 0,
+  659, 784, 523, 587, 659, 0,
+  698, 698, 698, 698, 698, 659, 659,
+  659, 784, 784, 698, 587, 523
+};
 
-// An "int" stores a whole number (no decimals), e.g. -3, 0, 500.
-// Here it holds how long the LED stays on/off, in milliseconds.
-int blinkDelay = 500;
+const unsigned int duracaoNotas[] = {
+  300, 300, 600, 150,
+  300, 300, 600, 150,
+  300, 300, 300, 300, 900, 150,
+  300, 300, 300, 300, 300, 300, 300,
+  300, 300, 300, 300, 300, 900, 150,
+  300, 300, 600, 150,
+  300, 300, 600, 150,
+  300, 300, 300, 300, 900, 150,
+  300, 300, 300, 300, 300, 300, 300,
+  300, 300, 300, 300, 300, 900
+};
 
-// A "bool" (boolean) stores only two values: true or false.
-// It remembers whether the LED should be on (true) or off (false).
-// We start with the LED off.
-bool ledIsOn = false;
+const int numeroNotas = sizeof(melodia) / sizeof(melodia[0]);
+int notaAtual = 0;
+unsigned long tempoUltimaNota = 0;
+bool botaoAnterior = LOW;
 
-// ---------------------------------------------------------------------------
-// A dummy function
-// Functions let us give a name to a block of code and reuse it.
-//   void          -> this function does not return any value
-//   sayHello      -> the function's name
-//   ()            -> it takes no inputs (parameters)
-// It isn't needed for blinking - it's here to show how functions work.
-// ---------------------------------------------------------------------------
-void sayHello()
-{
-  Serial.println("Hello from sayHello()!");
+void acenderLuzesNatal(bool vermelhoAtivo) {
+  for (int i = 0; i < quantidadeLed; i++) {
+    if ((i % 2 == 0) == vermelhoAtivo) {
+      fita.setPixelColor(i, fita.Color(255, 0, 0));
+    } else {
+      fita.setPixelColor(i, fita.Color(0, 255, 40));
+    }
+  }
+  fita.show();
 }
 
-// ---------------------------------------------------------------------------
-// setup(): runs once at the start
-// ---------------------------------------------------------------------------
-void setup()
-{
-  // Tell the board that ledPin is an OUTPUT (we send voltage out of it).
-  pinMode(ledPin, OUTPUT);
+void setup() {
+  pinMode(pinoBotao, INPUT);
+  pinMode(pinoSpeaker, OUTPUT);
 
-  // Start serial communication at 9600 baud so we can print messages.
-  // Open the PlatformIO Serial Monitor to read them (speed must match:
-  // see monitor_speed in platformio.ini).
-  Serial.begin(9600);
+  fita.begin();
+  fita.setBrightness(80);
+  fita.clear();
+  fita.show();
 
-  // Call (use) our dummy function.
-  sayHello();
+  acenderLuzesNatal(true);
+  delay(300);
+  fita.clear();
+  fita.show();
 }
 
-// ---------------------------------------------------------------------------
-// loop(): runs forever
-// ---------------------------------------------------------------------------
-void loop()
-{
-  // Flip the boolean: "!" means NOT, so true becomes false and
-  // false becomes true. Each time loop() runs, the state swaps.
-  ledIsOn = !ledIsOn;
+void loop() {
+  bool estadoBotao = digitalRead(pinoBotao);
 
-  // Use the boolean to decide what to do.
-  if (ledIsOn)
-  {
-    digitalWrite(ledPin, HIGH); // HIGH = 5V on the pin -> LED on
-    Serial.println("LED is ON");
-  }
-  else
-  {
-    digitalWrite(ledPin, LOW); // LOW = 0V on the pin -> LED off
-    Serial.println("LED is OFF");
+  if (estadoBotao == HIGH && botaoAnterior == LOW) {
+    notaAtual = 0;
+    tempoUltimaNota = millis();
+    tone(pinoSpeaker, melodia[notaAtual]);
+    acenderLuzesNatal(true);
   }
 
-  // Wait blinkDelay milliseconds before loop() runs again.
-  delay(blinkDelay);
+  if (estadoBotao == HIGH && millis() - tempoUltimaNota >= duracaoNotas[notaAtual] * 7 / 10) {
+    noTone(pinoSpeaker);
+  }
+
+  if (estadoBotao == HIGH && millis() - tempoUltimaNota >= duracaoNotas[notaAtual]) {
+    notaAtual = (notaAtual + 1) % numeroNotas;
+    tempoUltimaNota = millis();
+    tone(pinoSpeaker, melodia[notaAtual]);
+    acenderLuzesNatal(notaAtual % 2 == 0);
+  }
+
+  if (estadoBotao == LOW && botaoAnterior == HIGH) {
+    noTone(pinoSpeaker);
+    fita.clear();
+    fita.show();
+  }
+
+  botaoAnterior = estadoBotao;
 }
