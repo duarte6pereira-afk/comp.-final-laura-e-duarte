@@ -146,26 +146,36 @@ O código está em [`src/main.cpp`](src/main.cpp) (projeto PlatformIO) e está c
 
 [Protótipo em uso - Grove Button (PDF)](media/grove-button.pdf)
 
-**Vídeo:** [link para YouTube / Vimeo, ou ficheiro em `media/`]
+**Vídeo:**  os ficheiros colocados  em `media/`
 
 ## Processo
 
-[Dificuldades, iterações e decisões: o que não funcionou à primeira, o que mudou e porquê. Possível articulação com o projeto (com)FORMA.]
+- Iteração 1: Inicialmente, não estávamos a conseguir reproduzir o som através do buzzer. Depois de verificarmos o circuito, percebemos que existiam ligações incorretas. Corrigimos essas ligações e conseguimos fazer com que a música começasse a tocar corretamente.
 
-- **Iteração 1:** [ ]
-- **Iteração 2:** [ ]
+- Iteração 2: Na parte da iluminação, tivemos dificuldades em fazer funcionar a fita LED. Decidimos alterar a quantidade de LEDs de 30 para 60 e modificar algumas das ligações elétricas. Depois destas alterações, conseguimos que os LEDs funcionassem corretamente e acompanhassem a música.
+
+
 
 ## Uso de IA
 
-[Que ferramentas de IA foram usadas (ChatGPT, Claude, Copilot…) e para quê. Indicar que partes do código ou do texto foram geradas ou assistidas. Se não foi usada, escrever «Não foi usada IA».]
+Utilizámos ferramentas de inteligência artificial como apoio ao desenvolvimento do projeto, mas todas as decisões finais, montagem do circuito e testes foram realizados por nós.
+
+- **ChatGPT:** Foi utilizado para gerar uma primeira versão do código do projeto, incluindo a estrutura das funções `setup()` e `loop()`, a melodia, o controlo do buzzer e os efeitos da fita LED. Esta versão inicial foi adaptada e corrigida pela dupla de acordo com os componentes disponíveis e com o comportamento observado no protótipo.
+- **GitHub Copilot:** Foi utilizado no VS Code para ajudar a corrigir erros, ajustar o código e organizar o projeto. Ajudou-nos especialmente na parte do som, incluindo o controlo do buzzer, a reprodução das notas e o encadeamento da melodia. Também ajudou a estruturar e completar partes deste README, como a descrição dos componentes, das ligações e do funcionamento do circuito.
+- **Adaptações realizadas pela dupla:** Testámos o código no Arduino, verificámos as ligações elétricas, corrigimos o funcionamento do buzzer e da fita LED e fizemos ajustes durante a montagem e calibração do protótipo.
+
+A utilização da IA serviu como apoio técnico e de escrita. O projeto final foi montado, alterado e validado por nós a partir dos resultados obtidos com o circuito real.
 
 ---
 
 ## Como reproduzir este projeto
 
-1. Clonar o repositório e abri-lo no VSCode com a extensão **PlatformIO** (**PIO Home → Projects → Add Existing**).
-2. Montar o circuito segundo o [esquema](#esquema-do-circuito).
-3. Ligar o Arduino por USB e fazer **Upload**.
-4. Abrir o **Serial Monitor** (9600 baud) para ver os valores lidos.
+1. Clonar o repositório e abrir a pasta do projeto no VS Code com a extensão **PlatformIO**.
+2. Montar os componentes numa breadboard: ligar o botão ao pino **D2**, o buzzer ao pino **D4** e a entrada de dados `DIN` da fita NeoPixel ao pino **D3**.
+3. Ligar a alimentação positiva da fita a **5V**, o terminal negativo do buzzer e o outro terminal do botão à terra **GND**. Colocar uma resistência de pulldown de 10 kΩ no botão, entre D2 e GND.
+4. Ligar uma resistência de 330–470 Ω entre o pino D3 e a entrada `DIN` da fita NeoPixel.
+5. Ligar o Arduino ao computador por cabo USB.
+6. No PlatformIO, selecionar o ambiente `uno` e executar **Upload**.
+7. Pressionar o botão para iniciar a melodia e alternar as luzes laranja e verde. Ao largar o botão, o som para e os LEDs são apagados.
 
-Guia completo: [Computação Física com Arduino](https://hacktoimprove.com/classes/Recursos/ComputacaoFisicaArduino/)
+Este projeto não usa comunicação série para funcionar. Todas as ações são controladas diretamente pelo botão de pressão.
